@@ -9,8 +9,9 @@ covered, what's excluded, and which clauses could cost you money.
 No accounts. No subscription. The uploaded PDF is deleted as soon as the report
 exists unless the user opts in to keeping it.
 
-**Stack** — React + TypeScript + visx (Vite) · FastAPI · Supabase · Stripe ·
-Claude Sonnet 5 with native PDF input and structured output.
+**Stack** — React + TypeScript + Tailwind v4 + shadcn-style components + visx
+(Vite) · FastAPI · Supabase · Stripe · Resend · Claude Sonnet 5 with native PDF
+input and structured output.
 
 ---
 
@@ -334,6 +335,22 @@ users (lawful basis, and Anthropic/Supabase/Stripe as named sub-processors).
 ---
 
 ## Design
+
+Two surfaces, deliberately. The **marketing pages** are modern SaaS: a dark
+aurora gradient over a hairline grid, glass bento tiles, lucide icons, and real
+product screenshots rather than illustrations — because the trust research is
+blunt that a screenshot beats an illustration every time. The **report** stays
+document-like: white paper, a declarations grid, the policy's own Coverage
+A/B/C alphabet, mono figures. Software sells it; paper delivers it.
+
+The landing page is organised around being believed rather than being
+impressive — what happens to your PDF, who is behind the site, a refund promise
+next to the price, and an FAQ that answers the suspicious questions out loud.
+`OPERATOR` in `LandingPage.tsx` and `LegalPages.tsx` must be filled in before
+launch: an anonymous site taking card payments is the strongest scam signal
+there is.
+
+## Design system
 
 Set as an editorial document rather than a dashboard: Source Serif 4 for
 display, IBM Plex Sans for text, hairline rules instead of card borders,

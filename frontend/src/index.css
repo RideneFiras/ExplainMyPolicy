@@ -1,3 +1,5 @@
+@import "tailwindcss";
+
 /* ============================================================================
    Explain My Policy — "Declarations"
    ----------------------------------------------------------------------------
@@ -17,20 +19,37 @@
    warn band.
    ========================================================================== */
 
+
+@theme {
+  --font-display: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --font-sans: "Public Sans Variable", "Public Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-brand-950: #04201d;
+  --color-brand-900: #08302e;
+  --color-brand-800: #0b4f4a;
+  --color-brand-700: #0e6259;
+  --color-brand-500: #17a394;
+  --color-brand-400: #2fc0ae;
+  --color-brand-300: #5fd3bc;
+
+  --radius-card: 0.75rem;
+}
+
 :root {
   color-scheme: light;
 
   /* the report sits on a ground, like a document on a desk */
-  --ground: #e7eaee;
-  --paper: #fbfcfd;
-  --paper-sunk: #f0f2f5;
+  --ground: #eef1f4;
+  --paper: #ffffff;
+  --paper-sunk: #f4f6f8;
 
   --ink: #0d1a21;
   --ink-70: #41525b;
   --ink-45: #6f7f88;
   --ink-25: #a3afb6;
 
-  --rule: #d3d9df;
+  --rule: #dde3e8;
   --rule-ink: #0d1a21;
 
   --seal: #0b4f4a;
@@ -215,10 +234,17 @@ main:has(> div > .band:first-child) { padding-top: 0; }
 .sheet {
   background: var(--paper);
   border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
   padding: clamp(1.5rem, 4vw, 3.25rem);
+  box-shadow: 0 1px 2px rgb(13 26 33 / 0.04), 0 14px 44px rgb(13 26 33 / 0.07);
 }
 
-.site-header { background: var(--seal-deep); border-bottom: 0; position: sticky; top: 0; z-index: 30; }
+.site-header {
+  position: sticky; top: 0; z-index: 30;
+  background: rgb(8 48 46 / 0.82);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgb(238 246 244 / 0.1);
+}
 .site-header .brand { color: var(--on-seal); }
 .site-header .brand-sub { color: var(--on-seal-dim); }
 .site-header a { color: var(--on-seal); }
@@ -235,7 +261,24 @@ main:has(> div > .band:first-child) { padding-top: 0; }
 .site-footer a { color: var(--ink-70); }
 
 /* A band of the seal colour, used to break the page into acts. */
-.band { background: var(--seal-deep); color: var(--on-seal); padding-block: clamp(3rem, 8vw, 5.5rem); }
+.band {
+  position: relative; isolation: isolate;
+  color: var(--on-seal);
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+  background:
+    radial-gradient(60rem 32rem at 18% -10%, rgb(23 163 148 / 0.30), transparent 60%),
+    radial-gradient(48rem 30rem at 92% 8%, rgb(14 98 89 / 0.42), transparent 62%),
+    linear-gradient(180deg, #04201d, #08302e);
+}
+/* Hairline grid, faded out — depth without noise. */
+.band::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background-image:
+    linear-gradient(to right, rgb(238 246 244 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(238 246 244 / 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(75% 65% at 50% 0%, #000 40%, transparent 100%);
+}
 .band h1, .band h2 { color: var(--on-seal); }
 .band .lede, .band .secondary { color: var(--on-seal-dim); }
 .band .code, .band .muted { color: var(--on-seal-dim); }
@@ -244,7 +287,7 @@ main:has(> div > .band:first-child) { padding-top: 0; }
 .band .mark .mark-no { color: var(--seal-bright); }
 .band .btn { background: var(--seal-bright); border-color: var(--seal-bright); color: #04201d; }
 .band .btn-ghost { background: transparent; color: var(--on-seal); border-color: rgba(238, 246, 244, 0.35); }
-.band .panel { background: rgba(238, 246, 244, 0.05); border-color: rgba(238, 246, 244, 0.14); }
+.band .panel { background: rgb(238 246 244 / 0.05); border-color: rgb(238 246 244 / 0.14); backdrop-filter: blur(8px); }
 .band .panel h3 { color: var(--on-seal); }
 .band .pack { border-top-color: rgba(238, 246, 244, 0.3); }
 .band .pack.is-best { border-top-color: var(--seal-bright); }
@@ -252,13 +295,72 @@ main:has(> div > .band:first-child) { padding-top: 0; }
 .band a { color: var(--seal-bright); }
 .band .step-num { background: var(--seal-bright); color: #04201d; }
 
+/* --- hero: claim beside evidence ------------------------------------------ */
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+}
+@media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
+
+.hero-grid h1 { font-size: clamp(2.1rem, 4.6vw, 3.4rem); }
+
+/* Screenshots are the argument, so they get treated like plates: a light
+   mount, a hairline, and a shadow that lifts them off the band. */
+.hero-shot, .shot { margin: 0; }
+.hero-shot img, .shot img {
+  display: block; width: 100%; height: auto;
+  border: 1px solid rgba(238, 246, 244, 0.18);
+  border-radius: 2px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  background: var(--paper);
+}
+.shot img { border-color: var(--rule); box-shadow: 0 10px 30px rgba(13, 26, 33, 0.1); }
+.hero-shot figcaption {
+  font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--on-seal-dim); margin-top: 0.7rem;
+}
+
+/* The promises that decide whether a stranger uploads anything. */
+.trust-list {
+  list-style: none; margin: 1.5rem 0 0; padding: 0;
+  display: grid; gap: 0.5rem; font-size: 0.9rem; color: var(--on-seal-dim);
+}
+.trust-list li { display: grid; grid-template-columns: 1.1rem 1fr; gap: 0.6rem; align-items: start; }
+.trust-list li::before {
+  content: "¹3"; color: var(--seal-bright); font-weight: 700; line-height: 1.5;
+}
+
+.step { display: grid; gap: 0.5rem; align-content: start; }
+.step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.9rem; height: 1.9rem; border-radius: 50%;
+  background: var(--seal); color: var(--seal-ink);
+  font-family: var(--mono); font-size: 0.85rem; font-weight: 600;
+}
+.step h3 { margin: 0.2rem 0 0; }
+
+.showcase {
+  display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(1.5rem, 4vw, 3rem); align-items: center;
+  padding-block: clamp(1.5rem, 4vw, 2.5rem);
+  border-top: 1px solid var(--rule);
+}
+.showcase:first-of-type { border-top: 0; }
+@media (max-width: 860px) { .showcase { grid-template-columns: 1fr; } }
+.showcase h3 { font-size: 1.35rem; }
+
+.measure-wide { max-width: 74ch; }
+
 /* --- controls ------------------------------------------------------------- */
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
   font-family: var(--body); font-size: 0.9rem; font-weight: 600;
   padding: 0.72rem 1.3rem;
-  border: 1px solid var(--seal); border-radius: 1px;
+  border: 1px solid var(--seal); border-radius: 0.5rem;
   background: var(--seal); color: var(--seal-ink);
   cursor: pointer; text-decoration: none;
   transition: opacity 120ms ease;
@@ -276,14 +378,14 @@ main:has(> div > .band:first-child) { padding-top: 0; }
   display: inline-flex; align-items: center; gap: 0.35rem;
   font-family: var(--mono); font-size: 0.66rem; font-weight: 600;
   letter-spacing: 0.1em; text-transform: uppercase;
-  padding: 0.22rem 0.45rem; border-radius: 1px;
+  padding: 0.22rem 0.45rem; border-radius: 0.5rem;
   border: 1px solid var(--rule); color: var(--ink-45); white-space: nowrap;
 }
 .badge-red { background: var(--sev-red-wash); color: var(--sev-red); border-color: transparent; }
 .badge-yellow { background: var(--sev-yellow-wash); color: var(--sev-yellow); border-color: transparent; }
 .badge-green { background: var(--sev-green-wash); color: var(--sev-green); border-color: transparent; }
 
-.panel { background: var(--paper); border: 1px solid var(--rule); padding: 1.4rem; }
+.panel { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-card); padding: 1.5rem; }
 .panel-flush { padding: 0; border: 0; background: transparent; }
 
 .notice { border-left: 3px solid var(--seal); background: var(--paper-sunk); padding: 0.9rem 1.15rem; font-size: 0.9rem; }
@@ -298,25 +400,32 @@ main:has(> div > .band:first-child) { padding-top: 0; }
 label { font-weight: 600; font-size: 0.85rem; }
 input[type="text"], select, textarea {
   font: inherit; width: 100%; padding: 0.65rem 0.75rem;
-  border: 1px solid var(--rule); border-radius: 1px;
+  border: 1px solid var(--rule); border-radius: 0.5rem;
   background: var(--paper); color: var(--ink);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+input[type="text"]:focus, select:focus, textarea:focus {
+  border-color: var(--color-brand-500);
+  box-shadow: 0 0 0 3px rgb(23 163 148 / 0.15);
+  outline: none;
 }
 textarea { resize: vertical; min-height: 84px; }
 .checkbox { display: flex; gap: 0.6rem; align-items: flex-start; font-weight: 400; font-size: 0.875rem; }
 .checkbox input { margin-top: 0.3rem; }
 
 .dropzone {
-  border: 1.5px dashed var(--ink-25); border-radius: 1px;
+  border: 2px dashed var(--rule); border-radius: var(--radius-card);
   padding: 3.25rem 1.5rem; text-align: center; background: var(--paper);
   cursor: pointer; transition: border-color 120ms ease, background 120ms ease;
 }
-.dropzone:hover, .dropzone.is-active { border-color: var(--seal); background: var(--seal-wash); }
+.dropzone:hover, .dropzone.is-active { border-color: var(--color-brand-500); background: var(--seal-wash); }
 .dropzone input { display: none; }
 
 /* --- the declarations block ----------------------------------------------- */
 /* Boxed fields with mono labels — the layout of the page it's summarising. */
 
 .dec-grid {
+  border-radius: 0.5rem; overflow: hidden;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   border: 1px solid var(--rule-ink);
@@ -334,7 +443,8 @@ textarea { resize: vertical; min-height: 84px; }
 
 .exposure {
   position: relative;
-  padding: 2rem 2rem 2.25rem;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  padding: 2rem clamp(1rem, 3vw, 2rem) 2.25rem;
   border-top: 3px solid var(--exposure);
   background: linear-gradient(180deg, var(--sev-red-wash), transparent 70%);
 }
