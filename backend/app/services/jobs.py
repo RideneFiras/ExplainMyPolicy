@@ -11,7 +11,9 @@ import logging
 
 from ..config import settings
 from . import documents as docs
+from . import email as mailer
 from . import storage
+from . import verify
 from .extraction import ExtractionError, extract_policy
 from .supabase_client import db
 from .wallets import refund_credit
@@ -82,7 +84,10 @@ async def run_extraction(document_id: str) -> None:
                        counts=result.token_counts, cost=result.cost_usd,
                        duration_ms=result.duration_ms)
 
-        report = result.report
+        # Arithmetic and internal-consistency checks before we trust the score.
+        report, findings = verify.apply(result.report)
+        if findings:
+            log.info("document %s: %s", document_id, "; ".join(f.code for f in findings))
         confidence = report.confidence.score
 
         if not report.is_insurance_policy:
@@ -91,6 +96,8 @@ async def run_extraction(document_id: str) -> None:
                 "This file does not look like an insurance policy.",
             )
             await refund_credit(document_id, "not_a_policy")
+            await _notify_failure(doc, "That file doesn't look like an insurance policy, so "
+                                       "we couldn't build a report. Your credit is back.")
             await _cleanup_file(doc)
             return
 
@@ -113,6 +120,7 @@ async def run_extraction(document_id: str) -> None:
         else:
             await docs.set_status(document_id, "complete")
 
+        await _deliver(doc, report)
         await _cleanup_file(doc)
         return
 
@@ -120,6 +128,8 @@ async def run_extraction(document_id: str) -> None:
     code, detail = last_error
     await docs.mark_failed(document_id, code, detail[:500], status="needs_review")
     await refund_credit(document_id, f"failed:{code}")
+    await _notify_failure(doc, "We couldn't read this document reliably. Your credit has "
+                               "been returned and someone is taking a look.")
     await _cleanup_file(doc)
 
 
@@ -132,3 +142,43 @@ async def _cleanup_file(doc: dict) -> None:
         return
     await storage.delete(path)
     await docs.mark_file_deleted(doc["id"])
+
+
+async def _deliver(doc: dict, report) -> None:
+    """Email the finished report if the buyer asked for it.
+
+    Report links live in the browser only, so this is the sole way back in for
+    anyone who clears their storage or switches device.
+    """
+    to = doc.get("deliver_to")
+    if not to or not doc.get("deliver_consent"):
+        return
+
+    token = doc.get("deliver_token")
+    if not token:
+        log.warning("document %s opted in to email but has no delivery token", doc["id"])
+        return
+
+    lead = None
+    detail = None
+    flags = [f for f in report.risk_flags if f.severity == "red"] or report.risk_flags
+    if flags:
+        lead = flags[0].title
+        detail = flags[0].source_section
+
+    sent = await mailer.send_report_ready(
+        to=to,
+        document_id=doc["id"],
+        access_token=token,
+        policy_type=report.policy_type,
+        headline=lead,
+        detail=detail,
+    )
+    if sent:
+        await docs.mark_delivered(doc["id"])
+
+
+async def _notify_failure(doc: dict, message: str) -> None:
+    to = doc.get("deliver_to")
+    if to and doc.get("deliver_consent"):
+        await mailer.send_extraction_failed(to=to, document_id=doc["id"], message=message)

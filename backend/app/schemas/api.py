@@ -90,6 +90,15 @@ class ReportOut(BaseModel):
     disclaimer: str
 
 
+class EmailReportIn(BaseModel):
+    email: str = Field(min_length=5, max_length=254)
+
+
+class EmailReportOut(BaseModel):
+    sent: bool
+    message: str
+
+
 class QuestionIn(BaseModel):
     question: str = Field(min_length=3, max_length=600)
 

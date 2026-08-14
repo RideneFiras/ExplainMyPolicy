@@ -22,15 +22,19 @@ const STEPS = [
 
 export function LandingPage() {
   const [packs, setPacks] = useState<Pack[]>([]);
+  const [pricingFailed, setPricingFailed] = useState(false);
 
   useEffect(() => {
     api.track("landing_view", {}, { walletToken: walletStore.get() });
-    api.packs().then((res) => setPacks(res.packs)).catch(() => undefined);
+    api.packs()
+      .then((res) => setPacks(res.packs))
+      .catch(() => setPricingFailed(true));
   }, []);
 
   return (
     <div className="stack-lg">
-      <section className="container stack" style={{ paddingBlock: "1rem 1.5rem" }}>
+      <section className="band">
+        <div className="container stack">
         <p className="code">Form HO-3 · Form HO-5 · Auto · Renters · Health</p>
         <h1 style={{ maxWidth: "16ch" }}>Your policy says more than you were told</h1>
         <p className="lede measure">
@@ -49,6 +53,7 @@ export function LandingPage() {
         <p className="small muted" style={{ marginTop: "0.25rem" }}>
           No account. Your PDF is deleted as soon as your report is generated.
         </p>
+        </div>
       </section>
 
       <section className="container">
@@ -102,7 +107,8 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section className="container" id="pricing">
+      <section className="band" id="pricing">
+        <div className="container">
         <p className="mark"><span className="mark-no">§ 02</span><span>Pricing</span></p>
         <p className="secondary measure">
           One credit, one report. Credits don't expire, and there's nothing recurring —
@@ -124,7 +130,14 @@ export function LandingPage() {
               </Link>
             </Card>
           ))}
-          {packs.length === 0 && <Card className="muted small">Loading pricing…</Card>}
+          {packs.length === 0 && (
+            <Card className="muted small">
+              {pricingFailed
+                ? "We couldn't load prices just now. Refresh, or head to the upload page — you'll see the price before you pay."
+                : "Loading pricing…"}
+            </Card>
+          )}
+        </div>
         </div>
       </section>
 

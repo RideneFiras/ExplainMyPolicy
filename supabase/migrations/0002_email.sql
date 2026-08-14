@@ -7,7 +7,13 @@
 alter table documents
   add column if not exists deliver_to      text,        -- address to send this report to
   add column if not exists deliver_consent boolean not null default false,
-  add column if not exists delivered_at    timestamptz;
+  add column if not exists delivered_at    timestamptz,
+  -- Access tokens are otherwise stored only as SHA-256, but an emailed report
+  -- needs a link the server can rebuild after extraction finishes. This holds
+  -- the raw token for opted-in documents only. The trade-off is deliberate: a
+  -- database dump would expose report links for those users, which is the same
+  -- exposure the email itself already carries. Null for everyone else.
+  add column if not exists deliver_token   text;
 
 create table if not exists email_deliveries (
   id           uuid primary key default gen_random_uuid(),

@@ -18,6 +18,7 @@ async def create(
     wallet_id: str | None,
     policy_type_hint: str | None,
     retain_file: bool,
+    deliver_to: str | None = None,
 ) -> dict:
     client = await db()
     res = await client.table("documents").insert({
@@ -30,6 +31,10 @@ async def create(
         "policy_type_hint": policy_type_hint,
         "retain_file": retain_file,
         "status": "awaiting_payment",
+        "deliver_to": deliver_to,
+        "deliver_consent": bool(deliver_to),
+        # Only kept when the user asked to be emailed — see the migration note.
+        "deliver_token": access_token if deliver_to else None,
     }).execute()
     return res.data[0]
 
@@ -103,3 +108,16 @@ async def get_report(document_id: str) -> dict | None:
         .execute()
     )
     return res.data[0] if res.data else None
+
+
+async def set_delivery(document_id: str, *, email: str, access_token: str) -> None:
+    """Opt a document in to email delivery after the fact."""
+    await _update(document_id, {
+        "deliver_to": email,
+        "deliver_consent": True,
+        "deliver_token": access_token,
+    })
+
+
+async def mark_delivered(document_id: str) -> None:
+    await _update(document_id, {"delivered_at": datetime.now(timezone.utc).isoformat()})

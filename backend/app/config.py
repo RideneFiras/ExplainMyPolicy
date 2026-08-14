@@ -28,7 +28,9 @@ class Settings(BaseSettings):
     # --- Anthropic -----------------------------------------------------------
     anthropic_api_key: str = ""
     extraction_model: str = "claude-sonnet-5"
-    extraction_effort: str = "medium"
+    # The whole value of the product is being right about someone's money, and
+    # the difference between medium and high effort is cents per report.
+    extraction_effort: str = "high"
     extraction_max_tokens: int = 16000
     qa_model: str = "claude-haiku-4-5"
     qa_max_tokens: int = 1500
@@ -55,6 +57,12 @@ class Settings(BaseSettings):
     # 5 free messages per report under the credit model. It is built and on by
     # default; set QA_ENABLED=false to ship the strict v1 scope.
     qa_enabled: bool = True
+
+    # --- email (Resend) ------------------------------------------------------
+    email_enabled: bool = True
+    resend_api_key: str = ""
+    email_from: str = "Explain My Policy <reports@explainmypolicy.com>"
+    email_reply_to: str = ""
 
     # --- admin ---------------------------------------------------------------
     admin_token: str = ""

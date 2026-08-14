@@ -53,12 +53,14 @@ export const api = {
     walletToken?: string | null;
     policyTypeHint?: string;
     retainFile?: boolean;
+    deliverTo?: string;
   }) => {
     const form = new FormData();
     form.append("file", opts.file);
     if (opts.walletToken) form.append("wallet_token", opts.walletToken);
     if (opts.policyTypeHint) form.append("policy_type_hint", opts.policyTypeHint);
     form.append("retain_file", String(Boolean(opts.retainFile)));
+    if (opts.deliverTo) form.append("deliver_to", opts.deliverTo);
     return request<UploadResult>("/api/documents", { method: "POST", body: form });
   },
 
@@ -94,6 +96,12 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ session_id: sessionId, wallet_token: walletToken }),
     }),
+
+  emailReport: (documentId: string, accessToken: string, email: string) =>
+    request<{ sent: boolean; message: string }>(
+      `/api/reports/${documentId}/email?token=${encodeURIComponent(accessToken)}`,
+      { method: "POST", body: JSON.stringify({ email }) },
+    ),
 
   questions: (documentId: string, accessToken: string) =>
     request<QaMessage[]>(

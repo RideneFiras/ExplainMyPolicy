@@ -440,7 +440,7 @@
           "type": "string"
         },
         "severity": {
-          "description": "'red' = commonly triggered and expensive, or removes coverage a reasonable buyer would assume they had. 'yellow' = worth knowing, situational, or has a workaround such as a rider. 'green' = standard boilerplate present in nearly every policy of this type, low practical impact.",
+          "description": "Judged against what is normal in this policy's own market. 'red' = commonly triggered and expensive, or removes coverage a reasonable buyer in that market would assume they had. 'yellow' = worth knowing, situational, or has a workaround such as a rider. 'green' = standard boilerplate present in nearly every policy of this type, low practical impact.",
           "enum": [
             "red",
             "yellow",
@@ -701,6 +701,18 @@
       "title": "Policy Type",
       "type": "string"
     },
+    "market": {
+      "description": "Which market's rules this policy is written under. Decide from the language, currency, regulator references and vocabulary \u2014 not from where the reader might live.",
+      "enum": [
+        "us",
+        "uk",
+        "fr",
+        "de",
+        "other"
+      ],
+      "title": "Market",
+      "type": "string"
+    },
     "document_language": {
       "description": "ISO 639-1 code of the policy's language, e.g. 'en'.",
       "title": "Document Language",
@@ -771,6 +783,7 @@
   "required": [
     "is_insurance_policy",
     "policy_type",
+    "market",
     "document_language",
     "declarations",
     "key_definitions",

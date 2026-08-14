@@ -173,6 +173,33 @@ things and tells the reader nothing; it was replaced.
 Both are lazy-loaded: the PDF renderer is 1.3MB and is never fetched until
 someone clicks.
 
+### Markets
+
+Policies share one anatomy across markets under different names, so there is one
+prompt and one schema — not a fork per country. The system prompt carries a
+compact market section (US / UK / FR / DE) and the model records which it
+concluded in `market`.
+
+What actually differs is severity, and getting it wrong is embarrassing: "flood
+isn't covered" is the headline finding on a US policy and close to meaningless
+in France, where Cat-Nat cover is compulsory and an insurer may not refuse it.
+French `Conditions Particulières` override `Conditions Générales` exactly as a
+US endorsement overrides a base form — the schema already models that.
+
+German cover is normally split across three separate contracts (Gebäude,
+Hausrat, Haftpflicht), so a single upload is usually one third of someone's
+cover. The report says so rather than pretending otherwise.
+
+### Verification
+
+`services/verify.py` re-checks the extraction in Python before anything is
+charged for — no second model call, so it costs nothing and can't hallucinate.
+It catches percentage-deductible arithmetic that doesn't match any coverage
+limit, sub-limits larger than the coverage containing them, backwards policy
+periods, premiums above every limit, and empty extractions. Findings lower the
+confidence score and are shown to the reader; if that drops below the threshold
+the existing retry-then-refund path takes over.
+
 ### Why the extraction is reliable
 
 `backend/app/schemas/policy.py` hardcodes the standard policy anatomy —

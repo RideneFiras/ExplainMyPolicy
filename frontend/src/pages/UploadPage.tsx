@@ -13,6 +13,7 @@ export function UploadPage() {
   const [file, setFile] = useState<File | null>(null);
   const [hint, setHint] = useState("");
   const [retain, setRetain] = useState(false);
+  const [deliverTo, setDeliverTo] = useState("");
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,6 +46,7 @@ export function UploadPage() {
         walletToken,
         policyTypeHint: hint || undefined,
         retainFile: retain,
+        deliverTo: deliverTo.trim() || undefined,
       });
 
       walletStore.set(result.wallet_token);
@@ -141,6 +143,24 @@ export function UploadPage() {
               </option>
             ))}
           </select>
+        </div>
+
+        <div>
+          <label htmlFor="deliver">Email me the report when it's ready (optional)</label>
+          <input
+            id="deliver"
+            type="text"
+            inputMode="email"
+            autoComplete="email"
+            value={deliverTo}
+            onChange={(e) => setDeliverTo(e.target.value)}
+            placeholder="you@example.com"
+            style={{ marginTop: "0.35rem" }}
+          />
+          <p className="tiny muted" style={{ margin: "0.4rem 0 0" }}>
+            Your report link is stored in this browser only. An email is the only way
+            back to it if you clear your data or switch device. One email, no list.
+          </p>
         </div>
 
         <label className="checkbox">

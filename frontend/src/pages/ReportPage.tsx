@@ -4,6 +4,7 @@ import { api, ApiError } from "../lib/api";
 import { formatDateTime, resolveAccessToken, walletStore } from "../lib/storage";
 import type { QaMessage, ReportResult } from "../lib/types";
 import { AskPanel } from "../components/report/AskPanel";
+import { EmailPanel } from "../components/report/EmailPanel";
 import { ReportView } from "../components/report/ReportView";
 import { ExportBar } from "../export/ExportBar";
 import { Notice, Spinner } from "../components/ui";
@@ -75,16 +76,23 @@ export function ReportPage() {
         result={result}
         toolbarSlot={<ExportBar result={result} />}
         footerSlot={
-          accessToken && result.qa_messages_allowed > 0 ? (
-            <section>
-              <AskPanel
-                documentId={documentId}
-                accessToken={accessToken}
-                initialHistory={history}
-                used={result.qa_messages_used}
-                allowed={result.qa_messages_allowed}
-              />
-            </section>
+          accessToken ? (
+            <>
+              {result.qa_messages_allowed > 0 && (
+                <section>
+                  <AskPanel
+                    documentId={documentId}
+                    accessToken={accessToken}
+                    initialHistory={history}
+                    used={result.qa_messages_used}
+                    allowed={result.qa_messages_allowed}
+                  />
+                </section>
+              )}
+              <section>
+                <EmailPanel documentId={documentId} accessToken={accessToken} />
+              </section>
+            </>
           ) : null
         }
       />

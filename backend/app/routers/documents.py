@@ -10,7 +10,7 @@ from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, Uploa
 from ..config import settings
 from ..schemas.api import DocumentStatusOut, StartOut, UploadOut
 from ..security import new_token
-from ..services import analytics, documents as docs, jobs, storage, wallets
+from ..services import analytics, documents as docs, email as mailer, jobs, storage, wallets
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/documents", tags=["documents"])
@@ -41,6 +41,7 @@ async def upload_document(
     wallet_token: str | None = Form(default=None),
     policy_type_hint: str | None = Form(default=None),
     retain_file: bool = Form(default=False),
+    deliver_to: str | None = Form(default=None),
 ) -> UploadOut:
     if file.content_type not in ("application/pdf", "application/x-pdf", "application/octet-stream"):
         raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "Please upload a PDF.")
@@ -50,6 +51,13 @@ async def upload_document(
         raise HTTPException(
             status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
             f"PDFs must be under {settings.max_upload_bytes // (1024 * 1024)}MB.",
+        )
+
+    deliver_to = (deliver_to or "").strip() or None
+    if deliver_to and not mailer.looks_like_email(deliver_to):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            "That email address doesn't look right. Check it, or leave it blank.",
         )
 
     try:
@@ -72,6 +80,7 @@ async def upload_document(
         wallet_id=wallet["id"],
         policy_type_hint=policy_type_hint,
         retain_file=retain_file,
+        deliver_to=deliver_to,
     )
 
     await analytics.track("upload_completed", wallet_id=wallet["id"], document_id=doc["id"],

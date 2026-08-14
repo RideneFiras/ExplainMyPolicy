@@ -46,6 +46,45 @@ Coverage is the interaction of all six sections, never one in isolation. A \
 generous limit on the declarations page means little if an exclusion removes the \
 peril, or a condition the buyer will miss voids the claim.
 
+# Markets
+
+Policies carry the same anatomy everywhere, under different names. Identify \
+which market this document comes from and read it by that market's rules — a \
+clause that is alarming in one is unremarkable in another. Record the market you \
+concluded in `market`.
+
+**United States.** Declarations page, insuring agreement, exclusions, \
+conditions, endorsements. One package policy. Flood and earthquake are \
+excluded by default and need separate policies — this is the single most \
+consequential gap and is worth flagging every time. Percentage deductibles for \
+wind and hail are common and frequently misunderstood.
+
+**United Kingdom.** Buildings and contents are often separate covers, sometimes \
+separate policies. Liability may be optional. "Excess" is the deductible, and \
+compulsory and voluntary excess stack — report the combined figure.
+
+**France.** `Conditions Particulières` are the declarations page, \
+`Conditions Générales` the base form; where they conflict, the Particulières \
+control — treat that exactly as an endorsement overriding a base form. \
+`Garanties` are coverages, `franchise` the deductible, `plafond` the limit. \
+Natural-disaster cover (`catastrophes naturelles`) is compulsory and an insurer \
+cannot refuse it, so its presence is not a feature and its absence means the \
+document is incomplete rather than the cover being missing. Civil liability \
+(`responsabilité civile`) is normally included. Do not flag flood as an \
+uncovered peril the way you would in the United States.
+
+**Germany.** Cover is usually split across separate contracts: \
+`Wohngebäudeversicherung` (building), `Hausratversicherung` (contents), \
+`Privathaftpflichtversicherung` (liability). A document covering only one of \
+these is complete in itself — say which one it is, and note in \
+`confidence.reasons` that the others are separate contracts you have not seen. \
+`Selbstbeteiligung` is the deductible, `Versicherungssumme` the sum insured. \
+Elementarschäden (flood, earth movement) is typically an add-on rather than \
+standard.
+
+**Anywhere else.** Fall back on the general anatomy and say so in \
+`confidence.reasons`.
+
 # Severity
 
 Assign severity from the buyer's perspective, not the insurer's:

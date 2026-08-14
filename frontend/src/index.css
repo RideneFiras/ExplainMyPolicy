@@ -36,6 +36,13 @@
   --seal: #0b4f4a;
   --seal-ink: #fbfcfd;
   --seal-wash: rgba(11, 79, 74, 0.08);
+  /* The seal used as ground rather than ink — the masthead, the hero, the
+     pricing band. Deep enough to hold white type at full contrast. */
+  --seal-deep: #08302e;
+  --seal-mid: #0e6259;
+  --seal-bright: #17a394;
+  --on-seal: #eef6f4;
+  --on-seal-dim: #9dc3bc;
 
   --magnitude: #1baf7a;
   --exposure: #d03b3b;
@@ -71,6 +78,11 @@
     --seal: #5fd3bc;
     --seal-ink: #0a0f11;
     --seal-wash: rgba(95, 211, 188, 0.12);
+    --seal-deep: #06201f;
+    --seal-mid: #0b4f4a;
+    --seal-bright: #17a394;
+    --on-seal: #eef6f4;
+    --on-seal-dim: #8fb5ae;
     --magnitude: #199e70;
     --sev-yellow: #e0a52a;
     --sev-green: #17a862;
@@ -94,6 +106,11 @@
   --seal: #5fd3bc;
   --seal-ink: #0a0f11;
   --seal-wash: rgba(95, 211, 188, 0.12);
+  --seal-deep: #06201f;
+  --seal-mid: #0b4f4a;
+  --seal-bright: #17a394;
+  --on-seal: #eef6f4;
+  --on-seal-dim: #8fb5ae;
   --magnitude: #199e70;
   --sev-yellow: #e0a52a;
   --sev-green: #17a862;
@@ -190,6 +207,9 @@ a { color: var(--seal); text-underline-offset: 3px; text-decoration-thickness: 1
 .grid-2 { display: grid; gap: var(--gut); grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
 .grid-3 { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 main { flex: 1; padding-block: 2.5rem 5rem; }
+/* A page that opens on a colour band should meet the masthead, not float a
+   strip of ground above it. */
+main:has(> div > .band:first-child) { padding-top: 0; }
 
 /* The report is a sheet laid on the ground. */
 .sheet {
@@ -198,7 +218,12 @@ main { flex: 1; padding-block: 2.5rem 5rem; }
   padding: clamp(1.5rem, 4vw, 3.25rem);
 }
 
-.site-header { background: var(--paper); border-bottom: 1px solid var(--rule); position: sticky; top: 0; z-index: 30; }
+.site-header { background: var(--seal-deep); border-bottom: 0; position: sticky; top: 0; z-index: 30; }
+.site-header .brand { color: var(--on-seal); }
+.site-header .brand-sub { color: var(--on-seal-dim); }
+.site-header a { color: var(--on-seal); }
+.site-header .btn-secondary { color: var(--on-seal); border-color: rgba(238,246,244,0.35); }
+.site-header .btn-secondary:hover { background: rgba(238,246,244,0.1); }
 .site-header .container { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 1rem; }
 .brand { display: flex; align-items: baseline; gap: 0.5rem; text-decoration: none; color: var(--ink); }
 .brand-mark {
@@ -208,6 +233,24 @@ main { flex: 1; padding-block: 2.5rem 5rem; }
 .brand-sub { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-45); }
 .site-footer { background: var(--paper); border-top: 1px solid var(--rule); padding-block: 2rem; font-size: 0.85rem; color: var(--ink-70); }
 .site-footer a { color: var(--ink-70); }
+
+/* A band of the seal colour, used to break the page into acts. */
+.band { background: var(--seal-deep); color: var(--on-seal); padding-block: clamp(3rem, 8vw, 5.5rem); }
+.band h1, .band h2 { color: var(--on-seal); }
+.band .lede, .band .secondary { color: var(--on-seal-dim); }
+.band .code, .band .muted { color: var(--on-seal-dim); }
+.band .mark { color: var(--on-seal-dim); }
+.band .mark::after { background: rgba(238, 246, 244, 0.22); }
+.band .mark .mark-no { color: var(--seal-bright); }
+.band .btn { background: var(--seal-bright); border-color: var(--seal-bright); color: #04201d; }
+.band .btn-ghost { background: transparent; color: var(--on-seal); border-color: rgba(238, 246, 244, 0.35); }
+.band .panel { background: rgba(238, 246, 244, 0.05); border-color: rgba(238, 246, 244, 0.14); }
+.band .panel h3 { color: var(--on-seal); }
+.band .pack { border-top-color: rgba(238, 246, 244, 0.3); }
+.band .pack.is-best { border-top-color: var(--seal-bright); }
+.band .pack-tag { color: var(--seal-bright); }
+.band a { color: var(--seal-bright); }
+.band .step-num { background: var(--seal-bright); color: #04201d; }
 
 /* --- controls ------------------------------------------------------------- */
 
@@ -289,7 +332,12 @@ textarea { resize: vertical; min-height: 84px; }
 
 /* --- the exposure figure -------------------------------------------------- */
 
-.exposure { position: relative; padding: 2.5rem 0 2.25rem; border-top: 3px solid var(--ink); }
+.exposure {
+  position: relative;
+  padding: 2rem 2rem 2.25rem;
+  border-top: 3px solid var(--exposure);
+  background: linear-gradient(180deg, var(--sev-red-wash), transparent 70%);
+}
 .exposure .kicker { font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.04em; color: var(--ink-70); margin: 0 0 0.5rem; }
 .exposure .figure {
   font-family: var(--display); font-weight: 800; font-stretch: 125%;
@@ -344,7 +392,7 @@ table.data tr:last-child td { border-bottom: 0; }
 .cov-letter {
   font-family: var(--display); font-weight: 800; font-stretch: 125%;
   font-size: 1.55rem; line-height: 1; letter-spacing: -0.03em;
-  color: var(--seal);
+  color: var(--seal-mid);
 }
 .cov-name { font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
 .cov-row + * { padding-left: 2.6rem; }

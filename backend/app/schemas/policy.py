@@ -163,10 +163,11 @@ class Exclusion(BaseModel):
         "specific and factual; do not speculate about their circumstances."
     )
     severity: Severity = Field(
-        description="'red' = commonly triggered and expensive, or removes coverage a "
-        "reasonable buyer would assume they had. 'yellow' = worth knowing, situational, "
-        "or has a workaround such as a rider. 'green' = standard boilerplate present in "
-        "nearly every policy of this type, low practical impact."
+        description="Judged against what is normal in this policy's own market. "
+        "'red' = commonly triggered and expensive, or removes coverage a reasonable "
+        "buyer in that market would assume they had. 'yellow' = worth knowing, "
+        "situational, or has a workaround such as a rider. 'green' = standard "
+        "boilerplate present in nearly every policy of this type, low practical impact."
     )
     quote: str | None = Field(
         description="A short verbatim quote (under 30 words) from the exclusion text. "
@@ -244,6 +245,11 @@ class PolicyReport(BaseModel):
     policy_type: Literal[
         "home", "auto", "renters", "health", "life", "travel", "umbrella", "business", "other"
     ]
+    market: Literal["us", "uk", "fr", "de", "other"] = Field(
+        description="Which market's rules this policy is written under. Decide from "
+        "the language, currency, regulator references and vocabulary — not from "
+        "where the reader might live."
+    )
     document_language: str = Field(description="ISO 639-1 code of the policy's language, e.g. 'en'.")
     declarations: Declarations
     key_definitions: list[Definition] = Field(

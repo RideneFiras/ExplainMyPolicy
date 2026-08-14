@@ -82,6 +82,7 @@ def test_severity_is_constrained():
 MINIMAL_REPORT = {
     "is_insurance_policy": True,
     "policy_type": "home",
+    "market": "us",
     "document_language": "en",
     "declarations": {
         "policyholder": "Jane Doe",
