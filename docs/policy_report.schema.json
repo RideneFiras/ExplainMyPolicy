@@ -1,0 +1,788 @@
+{
+  "$defs": {
+    "Condition": {
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "plain_english": {
+          "description": "What the policyholder must do, or must not do, to keep coverage.",
+          "title": "Plain English",
+          "type": "string"
+        },
+        "obligation_on": {
+          "enum": [
+            "policyholder",
+            "insurer",
+            "both"
+          ],
+          "title": "Obligation On",
+          "type": "string"
+        },
+        "deadline": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Any time limit stated, e.g. '60 days from date of loss'. null if none.",
+          "title": "Deadline"
+        },
+        "severity": {
+          "description": "'red' = missing this can void coverage or forfeit a claim. 'yellow' = procedural but consequential. 'green' = administrative.",
+          "enum": [
+            "red",
+            "yellow",
+            "green"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Page"
+        }
+      },
+      "required": [
+        "title",
+        "plain_english",
+        "obligation_on",
+        "deadline",
+        "severity",
+        "page"
+      ],
+      "title": "Condition",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "Confidence": {
+      "properties": {
+        "score": {
+          "description": "0.0 to 1.0. How reliable this extraction is. Be honest: score below 0.5 when the document is unreadable, is not an insurance policy, is only a fragment, or when you had to guess at key limits.",
+          "title": "Score",
+          "type": "number"
+        },
+        "reasons": {
+          "description": "Short notes on anything that reduced confidence \u2014 missing pages, poor scan quality, sections referenced but not included. Empty list if the document was complete and legible.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "score",
+        "reasons"
+      ],
+      "title": "Confidence",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "Coverage": {
+      "properties": {
+        "name": {
+          "description": "Coverage name as the policy labels it, e.g. 'Coverage A - Dwelling', 'Bodily Injury Liability'.",
+          "title": "Name",
+          "type": "string"
+        },
+        "plain_english": {
+          "description": "One or two sentences on what this actually pays for, in everyday language. No insurance jargon.",
+          "title": "Plain English",
+          "type": "string"
+        },
+        "limit": {
+          "$ref": "#/$defs/Money",
+          "description": "The maximum the insurer will pay for this coverage."
+        },
+        "sub_limits": {
+          "description": "Caps on specific items inside this coverage. Empty list if none.",
+          "items": {
+            "$ref": "#/$defs/SubLimit"
+          },
+          "title": "Sub Limits",
+          "type": "array"
+        },
+        "deductible": {
+          "$ref": "#/$defs/Money",
+          "description": "Deductible that applies to this coverage specifically. All fields null if the policy uses a single policy-wide deductible."
+        },
+        "page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "1-indexed PDF page where this appears. null if unclear.",
+          "title": "Page"
+        }
+      },
+      "required": [
+        "name",
+        "plain_english",
+        "limit",
+        "sub_limits",
+        "deductible",
+        "page"
+      ],
+      "title": "Coverage",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "Declarations": {
+      "description": "The declarations page: who, what, how much, how long.",
+      "properties": {
+        "policyholder": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Named insured. null if not found.",
+          "title": "Policyholder"
+        },
+        "insurer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Insurance company name. null if not found.",
+          "title": "Insurer"
+        },
+        "policy_number": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Policy Number"
+        },
+        "form_number": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Policy form/edition number, e.g. 'HO-3 (05/11)'. null if not found.",
+          "title": "Form Number"
+        },
+        "policy_period_start": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ISO date (YYYY-MM-DD). null if not found.",
+          "title": "Policy Period Start"
+        },
+        "policy_period_end": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ISO date (YYYY-MM-DD). null if not found.",
+          "title": "Policy Period End"
+        },
+        "premium": {
+          "$ref": "#/$defs/Money",
+          "description": "Total premium for the policy period."
+        },
+        "premium_frequency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "e.g. 'annual', 'semi-annual', 'monthly'. null if not stated.",
+          "title": "Premium Frequency"
+        },
+        "insured_property_or_persons": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What or who is insured \u2014 address, vehicle, named persons. null if not applicable or not found.",
+          "title": "Insured Property Or Persons"
+        },
+        "coverages": {
+          "description": "Every coverage listed with a limit.",
+          "items": {
+            "$ref": "#/$defs/Coverage"
+          },
+          "title": "Coverages",
+          "type": "array"
+        },
+        "deductibles": {
+          "description": "Every deductible stated in the policy.",
+          "items": {
+            "$ref": "#/$defs/Deductible"
+          },
+          "title": "Deductibles",
+          "type": "array"
+        }
+      },
+      "required": [
+        "policyholder",
+        "insurer",
+        "policy_number",
+        "form_number",
+        "policy_period_start",
+        "policy_period_end",
+        "premium",
+        "premium_frequency",
+        "insured_property_or_persons",
+        "coverages",
+        "deductibles"
+      ],
+      "title": "Declarations",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "Deductible": {
+      "properties": {
+        "applies_to": {
+          "description": "What this deductible applies to, e.g. 'All perils', 'Windstorm or hail', 'Collision'.",
+          "title": "Applies To",
+          "type": "string"
+        },
+        "amount": {
+          "$ref": "#/$defs/Money",
+          "description": "The deductible amount. When the policy states a percentage rather than a figure, work out the cash amount from the coverage limit it applies to and put that number in `amount`, keeping the percentage wording in `raw` \u2014 a buyer needs the dollar figure to understand their exposure."
+        },
+        "is_percentage": {
+          "description": "true when the policy expresses this deductible as a percentage of a coverage limit rather than a fixed sum.",
+          "title": "Is Percentage",
+          "type": "boolean"
+        },
+        "plain_english": {
+          "description": "What the policyholder pays out of pocket before the insurer pays anything, stated concretely.",
+          "title": "Plain English",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Page"
+        }
+      },
+      "required": [
+        "applies_to",
+        "amount",
+        "is_percentage",
+        "plain_english",
+        "page"
+      ],
+      "title": "Deductible",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "Definition": {
+      "properties": {
+        "term": {
+          "title": "Term",
+          "type": "string"
+        },
+        "plain_english": {
+          "description": "Why this definition matters in practice \u2014 especially where the policy's meaning is narrower than the everyday meaning.",
+          "title": "Plain English",
+          "type": "string"
+        },
+        "narrower_than_expected": {
+          "description": "true when the policy defines a common word more narrowly than a normal reader would assume, in a way that could reduce a payout.",
+          "title": "Narrower Than Expected",
+          "type": "boolean"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Page"
+        }
+      },
+      "required": [
+        "term",
+        "plain_english",
+        "narrower_than_expected",
+        "page"
+      ],
+      "title": "Definition",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "Endorsement": {
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "form_number": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Form Number"
+        },
+        "plain_english": {
+          "title": "Plain English",
+          "type": "string"
+        },
+        "effect": {
+          "description": "Whether this endorsement adds coverage, takes coverage away, or only clarifies existing wording.",
+          "enum": [
+            "expands",
+            "restricts",
+            "clarifies",
+            "unclear"
+          ],
+          "title": "Effect",
+          "type": "string"
+        },
+        "overrides_base_form": {
+          "description": "true when this endorsement conflicts with, and therefore supersedes, the base policy form.",
+          "title": "Overrides Base Form",
+          "type": "boolean"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Page"
+        }
+      },
+      "required": [
+        "title",
+        "form_number",
+        "plain_english",
+        "effect",
+        "overrides_base_form",
+        "page"
+      ],
+      "title": "Endorsement",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "Exclusion": {
+      "properties": {
+        "title": {
+          "description": "Short label for the exclusion, e.g. 'Flood damage'.",
+          "title": "Title",
+          "type": "string"
+        },
+        "plain_english": {
+          "description": "What is not covered, in one or two everyday sentences. Start with the concrete situation, not the legal category.",
+          "title": "Plain English",
+          "type": "string"
+        },
+        "why_it_matters": {
+          "description": "The realistic scenario where this bites the policyholder. Be specific and factual; do not speculate about their circumstances.",
+          "title": "Why It Matters",
+          "type": "string"
+        },
+        "severity": {
+          "description": "'red' = commonly triggered and expensive, or removes coverage a reasonable buyer would assume they had. 'yellow' = worth knowing, situational, or has a workaround such as a rider. 'green' = standard boilerplate present in nearly every policy of this type, low practical impact.",
+          "enum": [
+            "red",
+            "yellow",
+            "green"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A short verbatim quote (under 30 words) from the exclusion text. null if you cannot quote it exactly.",
+          "title": "Quote"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Page"
+        }
+      },
+      "required": [
+        "title",
+        "plain_english",
+        "why_it_matters",
+        "severity",
+        "quote",
+        "page"
+      ],
+      "title": "Exclusion",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "InsuringAgreement": {
+      "properties": {
+        "coverage_basis": {
+          "description": "'named_perils' = only listed causes of loss are covered. 'all_risk' (open perils) = everything is covered unless excluded. 'mixed' = different basis for different coverages. 'unclear' if the document does not say.",
+          "enum": [
+            "named_perils",
+            "all_risk",
+            "mixed",
+            "unclear"
+          ],
+          "title": "Coverage Basis",
+          "type": "string"
+        },
+        "plain_english": {
+          "description": "Two or three sentences explaining what the insurer is promising to do, and what the coverage basis means for the policyholder.",
+          "title": "Plain English",
+          "type": "string"
+        },
+        "covered_perils": {
+          "description": "For named-perils policies, the listed covered causes of loss. Empty list for all-risk policies.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Covered Perils",
+          "type": "array"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Page"
+        }
+      },
+      "required": [
+        "coverage_basis",
+        "plain_english",
+        "covered_perils",
+        "page"
+      ],
+      "title": "InsuringAgreement",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "Money": {
+      "properties": {
+        "amount": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Numeric amount, no currency symbol or separators. null if the policy states the value in words or does not state it at all.",
+          "title": "Amount"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ISO 4217 code (USD, EUR, GBP...). null if not stated.",
+          "title": "Currency"
+        },
+        "raw": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The value exactly as printed in the policy, e.g. '$250,000 per occurrence' or '2% of Coverage A'. Use this for anything that is not a plain number.",
+          "title": "Raw"
+        }
+      },
+      "required": [
+        "amount",
+        "currency",
+        "raw"
+      ],
+      "title": "Money",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "RiskFlag": {
+      "description": "The ranked 'what could hurt you' list \u2014 the headline of the report.",
+      "properties": {
+        "title": {
+          "description": "Short, concrete headline. No more than 10 words.",
+          "title": "Title",
+          "type": "string"
+        },
+        "plain_english": {
+          "description": "Two or three sentences: what the clause does, and what it means for the policyholder in practice.",
+          "title": "Plain English",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "red",
+            "yellow",
+            "green"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "exclusion",
+            "limit",
+            "deductible",
+            "condition",
+            "endorsement",
+            "definition"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "source_section": {
+          "description": "Where in the policy this comes from.",
+          "title": "Source Section",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Page"
+        }
+      },
+      "required": [
+        "title",
+        "plain_english",
+        "severity",
+        "category",
+        "source_section",
+        "page"
+      ],
+      "title": "RiskFlag",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "SubLimit": {
+      "description": "A cap that applies to specific items inside a coverage.\n\nThese are where headline limits quietly collapse \u2014 a $192,500 contents limit\nwith a $1,500 cap on jewellery. The report charts that drop, so the amount\nneeds to be a number wherever the policy makes one computable.",
+      "properties": {
+        "label": {
+          "description": "What the cap applies to, e.g. 'Jewellery, watches and furs'.",
+          "title": "Label",
+          "type": "string"
+        },
+        "amount": {
+          "$ref": "#/$defs/Money",
+          "description": "The capped amount."
+        },
+        "basis": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How the cap applies, e.g. 'per item', 'in total', 'per occurrence'. null if the policy does not say.",
+          "title": "Basis"
+        }
+      },
+      "required": [
+        "label",
+        "amount",
+        "basis"
+      ],
+      "title": "SubLimit",
+      "type": "object",
+      "additionalProperties": false
+    }
+  },
+  "description": "The complete extraction result for one policy document.",
+  "properties": {
+    "is_insurance_policy": {
+      "description": "false if the document is not an insurance policy at all. When false, fill the remaining fields with empty values and explain in confidence.reasons.",
+      "title": "Is Insurance Policy",
+      "type": "boolean"
+    },
+    "policy_type": {
+      "enum": [
+        "home",
+        "auto",
+        "renters",
+        "health",
+        "life",
+        "travel",
+        "umbrella",
+        "business",
+        "other"
+      ],
+      "title": "Policy Type",
+      "type": "string"
+    },
+    "document_language": {
+      "description": "ISO 639-1 code of the policy's language, e.g. 'en'.",
+      "title": "Document Language",
+      "type": "string"
+    },
+    "declarations": {
+      "$ref": "#/$defs/Declarations"
+    },
+    "key_definitions": {
+      "description": "Only definitions that change what is actually covered. Skip obvious ones. Aim for the 3-8 that matter most.",
+      "items": {
+        "$ref": "#/$defs/Definition"
+      },
+      "title": "Key Definitions",
+      "type": "array"
+    },
+    "insuring_agreement": {
+      "$ref": "#/$defs/InsuringAgreement"
+    },
+    "exclusions": {
+      "description": "Every material exclusion. This is usually the longest section of the policy \u2014 do not summarise it into three bullets.",
+      "items": {
+        "$ref": "#/$defs/Exclusion"
+      },
+      "title": "Exclusions",
+      "type": "array"
+    },
+    "conditions": {
+      "items": {
+        "$ref": "#/$defs/Condition"
+      },
+      "title": "Conditions",
+      "type": "array"
+    },
+    "endorsements": {
+      "description": "Endorsements and riders attached to the base form. Empty list if none.",
+      "items": {
+        "$ref": "#/$defs/Endorsement"
+      },
+      "title": "Endorsements",
+      "type": "array"
+    },
+    "risk_flags": {
+      "description": "The clauses most likely to cost this policyholder money, ordered most severe first. Draw from every section above. Aim for 5-10.",
+      "items": {
+        "$ref": "#/$defs/RiskFlag"
+      },
+      "title": "Risk Flags",
+      "type": "array"
+    },
+    "questions_for_your_agent": {
+      "description": "3-6 specific questions the policyholder should ask their agent or broker, each tied to something concrete in this document.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Questions For Your Agent",
+      "type": "array"
+    },
+    "plain_english_summary": {
+      "description": "4-6 sentences a non-expert can read in under a minute: what this policy covers, the most important thing it does not cover, and the single clause most worth their attention. No jargon, no hedging, no advice on what they should buy.",
+      "title": "Plain English Summary",
+      "type": "string"
+    },
+    "confidence": {
+      "$ref": "#/$defs/Confidence"
+    }
+  },
+  "required": [
+    "is_insurance_policy",
+    "policy_type",
+    "document_language",
+    "declarations",
+    "key_definitions",
+    "insuring_agreement",
+    "exclusions",
+    "conditions",
+    "endorsements",
+    "risk_flags",
+    "questions_for_your_agent",
+    "plain_english_summary",
+    "confidence"
+  ],
+  "type": "object",
+  "additionalProperties": false
+}
