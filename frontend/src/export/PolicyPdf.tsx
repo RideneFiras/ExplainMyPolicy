@@ -21,37 +21,49 @@ import {
   Text,
   View,
 } from "@react-pdf/renderer";
-import serif400 from "@fontsource/source-serif-4/files/source-serif-4-latin-400-normal.woff?url";
-import serif600 from "@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff?url";
-import sans400 from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff?url";
-import sans600 from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff?url";
+import display700 from "@fontsource/archivo/files/archivo-latin-700-normal.woff?url";
+import display800 from "@fontsource/archivo/files/archivo-latin-800-normal.woff?url";
+import body400 from "@fontsource/public-sans/files/public-sans-latin-400-normal.woff?url";
+import body600 from "@fontsource/public-sans/files/public-sans-latin-600-normal.woff?url";
+// Plex Mono ships as WOFF on Fontsource, and fontkit throws
+// "Offset is outside the bounds of the DataView" parsing those particular
+// files. The upstream TTFs parse cleanly, so they're vendored in.
+import mono400 from "../assets/fonts/IBMPlexMono-Regular.ttf?url";
+import mono600 from "../assets/fonts/IBMPlexMono-SemiBold.ttf?url";
 
 import { deductibleShock, limitsToScale, subLimitCliffs } from "../lib/insights";
 import { formatDate, formatMoney } from "../lib/storage";
 import type { ReportResult, Severity } from "../lib/types";
 
 Font.register({
-  family: "SourceSerif",
+  family: "Display",
   fonts: [
-    { src: serif400, fontWeight: 400 },
-    { src: serif600, fontWeight: 600 },
+    { src: display700, fontWeight: 700 },
+    { src: display800, fontWeight: 800 },
   ],
 });
 Font.register({
-  family: "PlexSans",
+  family: "Body",
   fonts: [
-    { src: sans400, fontWeight: 400 },
-    { src: sans600, fontWeight: 600 },
+    { src: body400, fontWeight: 400 },
+    { src: body600, fontWeight: 600 },
+  ],
+});
+Font.register({
+  family: "Mono",
+  fonts: [
+    { src: mono400, fontWeight: 400 },
+    { src: mono600, fontWeight: 600 },
   ],
 });
 // Long coverage names and policy titles should break rather than overflow.
 Font.registerHyphenationCallback((word) => [word]);
 
-const INK = "#14140f";
-const INK_70 = "#4a4a42";
-const INK_45 = "#78776e";
-const RULE = "#dedcd4";
-const MARK = "#2a78d6";
+const INK = "#0d1a21";
+const INK_70 = "#41525b";
+const INK_45 = "#6f7f88";
+const RULE = "#d3d9df";
+const MARK = "#1baf7a";
 const EXPOSURE = "#d03b3b";
 
 const SEV: Record<Severity, { color: string; label: string }> = {
@@ -65,7 +77,7 @@ const s = StyleSheet.create({
     paddingTop: 54,
     paddingBottom: 62,
     paddingHorizontal: 54,
-    fontFamily: "PlexSans",
+    fontFamily: "Body",
     fontSize: 9.5,
     color: INK,
     lineHeight: 1.5,
@@ -79,9 +91,10 @@ const s = StyleSheet.create({
     textTransform: "uppercase",
     marginBottom: 26,
   },
-  h1: { fontFamily: "SourceSerif", fontSize: 30, fontWeight: 600, lineHeight: 1.1, marginBottom: 6 },
+  h1: { fontFamily: "Display", fontSize: 30, fontWeight: 800, lineHeight: 1.1, marginBottom: 6 },
   meta: { fontSize: 9, color: INK_70, marginBottom: 20 },
   eyebrow: {
+    fontFamily: "Mono",
     fontSize: 7,
     fontWeight: 600,
     letterSpacing: 1.3,
@@ -93,19 +106,20 @@ const s = StyleSheet.create({
     marginBottom: 12,
   },
   headlineBlock: { borderTopWidth: 2, borderTopColor: INK, paddingTop: 16, paddingBottom: 18, marginBottom: 24 },
-  kicker: { fontSize: 9.5, color: INK_70, marginBottom: 2 },
-  figure: { fontFamily: "SourceSerif", fontSize: 46, fontWeight: 600, lineHeight: 1 },
-  figureText: { fontFamily: "SourceSerif", fontSize: 22, fontWeight: 600, lineHeight: 1.15 },
+  kicker: { fontFamily: "Mono", fontSize: 9.5, color: INK_70, marginBottom: 2 },
+  figure: { fontFamily: "Display", fontSize: 46, fontWeight: 800, color: "#d03b3b", lineHeight: 1 },
+  figureText: { fontFamily: "Display", fontSize: 22, fontWeight: 600, lineHeight: 1.15 },
   detail: { fontSize: 9.5, color: INK_70, marginTop: 6 },
-  lede: { fontFamily: "SourceSerif", fontSize: 12, lineHeight: 1.5, color: INK_70, marginBottom: 6 },
+  lede: { fontSize: 11, lineHeight: 1.5, color: INK_70, marginBottom: 6 },
   section: { marginTop: 22 },
   row: { flexDirection: "row", justifyContent: "space-between" },
   flag: { borderBottomWidth: 1, borderBottomColor: RULE, paddingVertical: 9, flexDirection: "row" },
   flagRail: { width: 2, marginRight: 10 },
   flagTitle: { fontSize: 10.5, fontWeight: 600, marginBottom: 2 },
   flagBody: { fontSize: 9, color: INK_70 },
-  sevTag: { fontSize: 6.5, fontWeight: 600, letterSpacing: 0.8 },
+  sevTag: { fontFamily: "Mono", fontSize: 6.5, fontWeight: 600, letterSpacing: 0.8 },
   th: {
+    fontFamily: "Mono",
     fontSize: 6.5,
     fontWeight: 600,
     letterSpacing: 1.1,
@@ -298,7 +312,7 @@ export function PolicyPdf({ result }: { result: ReportResult }) {
           <View style={s.section} wrap={false}>
             <Text style={s.eyebrow}>Questions worth asking your agent</Text>
             {report.questions_for_your_agent.map((q, i) => (
-              <Text key={q} style={{ fontFamily: "SourceSerif", fontSize: 11, marginBottom: 5 }}>
+              <Text key={q} style={{ fontFamily: "Display", fontSize: 11, marginBottom: 5 }}>
                 {i + 1}.  {q}
               </Text>
             ))}
@@ -344,19 +358,19 @@ function DumbbellSvg({
       <Line x1={lowX} y1={y} x2={highX} y2={y} strokeWidth={3} stroke={EXPOSURE} />
       <Rect x={lowX - 4} y={y - 4} width={8} height={8} fill="#a8a79d" />
       <Rect x={highX - 6} y={y - 6} width={12} height={12} fill={EXPOSURE} />
-      <Text x={lowX} y={y - 12} style={{ fontFamily: "PlexSans", fontSize: 9, fill: INK }}>
+      <Text x={lowX} y={y - 12} style={{ fontFamily: "Body", fontSize: 9, fill: INK }}>
         {money(shock.low.amount, shock.currency)}
       </Text>
-      <Text x={Math.max(0, highX - 68)} y={y - 14} style={{ fontFamily: "SourceSerif", fontSize: 14, fill: INK }}>
+      <Text x={Math.max(0, highX - 68)} y={y - 14} style={{ fontFamily: "Mono", fontSize: 13, fill: INK }}>
         {money(shock.high.amount, shock.currency)}
       </Text>
-      <Text x={lowX} y={y + 18} style={{ fontFamily: "PlexSans", fontSize: 7.5, fill: INK_45 }}>
+      <Text x={lowX} y={y + 18} style={{ fontFamily: "Body", fontSize: 7.5, fill: INK_45 }}>
         you think
       </Text>
-      <Text x={Math.max(0, highX - 52)} y={y + 18} style={{ fontFamily: "PlexSans", fontSize: 7.5, fill: INK_45 }}>
+      <Text x={Math.max(0, highX - 52)} y={y + 18} style={{ fontFamily: "Body", fontSize: 7.5, fill: INK_45 }}>
         {shock.high.label.toLowerCase()}
       </Text>
-      <Text x={(lowX + highX) / 2 - 22} y={y + 34} style={{ fontFamily: "PlexSans", fontSize: 9, fill: EXPOSURE }}>
+      <Text x={(lowX + highX) / 2 - 22} y={y + 34} style={{ fontFamily: "Body", fontSize: 9, fill: EXPOSURE }}>
         {multiple} higher
       </Text>
     </Svg>
@@ -376,7 +390,7 @@ function LimitsSvg({ limits }: { limits: ReturnType<typeof limitsToScale> }) {
         const y = i * row + 4;
         return (
           <React.Fragment key={limit.name}>
-            <Text x={0} y={y + 9} style={{ fontFamily: "PlexSans", fontSize: 8, fill: INK_70 }}>
+            <Text x={0} y={y + 9} style={{ fontFamily: "Body", fontSize: 8, fill: INK_70 }}>
               {limit.shortName.length > 20 ? `${limit.shortName.slice(0, 19)}…` : limit.shortName}
             </Text>
             <Rect
@@ -386,7 +400,7 @@ function LimitsSvg({ limits }: { limits: ReturnType<typeof limitsToScale> }) {
               height={11}
               fill={MARK}
             />
-            <Text x={labelW + plotW + 6} y={y + 9} style={{ fontFamily: "PlexSans", fontSize: 8.5, fill: INK }}>
+            <Text x={labelW + plotW + 6} y={y + 9} style={{ fontFamily: "Body", fontSize: 8.5, fill: INK }}>
               {formatMoney({ amount: limit.amount, currency: null, raw: null })}
             </Text>
           </React.Fragment>

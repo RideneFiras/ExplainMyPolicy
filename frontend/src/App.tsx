@@ -26,7 +26,8 @@ function Header() {
     <header className="site-header no-print">
       <div className="container">
         <Link to="/" className="brand">
-          Explain My Policy
+          <span className="brand-mark">Explain My Policy</span>
+          <span className="brand-sub">Dec. page, decoded</span>
         </Link>
         <nav className="row small">
           <Link to="/#pricing">Pricing</Link>

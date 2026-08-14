@@ -53,13 +53,13 @@ export function DeductibleShock({ shock, width = 520 }: { shock: Shock; width?: 
             x2={highX}
             y1={y}
             y2={y}
-            stroke="var(--mark-exposure)"
+            stroke="var(--exposure)"
             strokeWidth={3}
             strokeLinecap="round"
           />
 
           {/* low: neutral, this is the number they already know */}
-          <circle cx={lowX} cy={y} r={6} fill="var(--paper)" stroke="var(--mark-neutral)" strokeWidth={2} />
+          <circle cx={lowX} cy={y} r={6} fill="var(--paper)" stroke="var(--ink-25)" strokeWidth={2} />
           <text className="chart-value" x={lowX} y={y - 16} textAnchor="middle">
             {money(shock.low.amount)}
           </text>
@@ -68,7 +68,7 @@ export function DeductibleShock({ shock, width = 520 }: { shock: Shock; width?: 
           </text>
 
           {/* high: the exposure */}
-          <circle cx={highX} cy={y} r={8} fill="var(--mark-exposure)" stroke="var(--paper)" strokeWidth={2} />
+          <circle cx={highX} cy={y} r={8} fill="var(--exposure)" stroke="var(--paper)" strokeWidth={2} />
           <text className="chart-value-lg" x={highX} y={y - 18} textAnchor="end">
             {money(shock.high.amount)}
           </text>
@@ -82,7 +82,7 @@ export function DeductibleShock({ shock, width = 520 }: { shock: Shock; width?: 
             x={(lowX + highX) / 2}
             y={y + 40}
             textAnchor="middle"
-            fill="var(--mark-exposure)"
+            fill="var(--exposure)"
           >
             {multiple} higher
           </text>

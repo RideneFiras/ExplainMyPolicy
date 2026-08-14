@@ -15,7 +15,7 @@ export function SamplePage() {
         </Notice>
       </div>
 
-      <ReportView result={SAMPLE_REPORT} toolbarSlot={<ExportBar result={SAMPLE_REPORT} />} />
+      <ReportView result={SAMPLE_REPORT} stamped toolbarSlot={<ExportBar result={SAMPLE_REPORT} />} />
 
       <div className="container center no-print">
         <Link to="/upload" className="btn btn-lg">

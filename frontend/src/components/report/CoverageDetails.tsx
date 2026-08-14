@@ -2,6 +2,19 @@ import type { Declarations } from "../../lib/types";
 import { formatMoney } from "../../lib/storage";
 import { PageLabel } from "../ui";
 
+/**
+ * Every policy labels its coverages "Coverage A - Dwelling". That letter is the
+ * document's own row marker, so it becomes the marker here and stops being
+ * repeated in the name: "A / Dwelling", not "A / Coverage A - Dwelling".
+ * Policies that don't follow the convention keep their name intact.
+ */
+function splitCoverage(name: string): { letter: string | null; label: string } {
+  const match = name.match(/^coverage\s+([A-Za-z0-9]{1,2})\s*[-–—:]\s*(.+)$/i);
+  return match
+    ? { letter: match[1].toUpperCase(), label: match[2].trim() }
+    : { letter: null, label: name };
+}
+
 export function LimitsTable({ declarations }: { declarations: Declarations }) {
   if (declarations.coverages.length === 0) {
     return <p className="secondary">No coverage limits were found on the declarations page.</p>;
@@ -19,10 +32,15 @@ export function LimitsTable({ declarations }: { declarations: Declarations }) {
           </tr>
         </thead>
         <tbody>
-          {declarations.coverages.map((coverage, i) => (
+          {declarations.coverages.map((coverage, i) => {
+            const { letter, label } = splitCoverage(coverage.name);
+            return (
             <tr key={`${coverage.name}-${i}`}>
               <th scope="row" style={{ fontWeight: 500 }}>
-                {coverage.name}
+                <span className={letter ? "cov-row" : "cov-row cov-row-plain"}>
+                  {letter && <span className="cov-letter" aria-hidden="true">{letter}</span>}
+                  <span className="cov-name">{label}</span>
+                </span>
                 <span className="tiny muted" style={{ display: "block", fontWeight: 400, marginTop: "0.2rem" }}>
                   {coverage.plain_english}
                 </span>
@@ -44,7 +62,8 @@ export function LimitsTable({ declarations }: { declarations: Declarations }) {
                 </span>
               </td>
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
     </div>

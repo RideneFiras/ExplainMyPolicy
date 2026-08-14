@@ -18,18 +18,32 @@ import { ReportHeader } from "./ReportHeader";
 import { RiskFlags } from "./RiskFlags";
 import { SeverityBadge } from "../ui";
 
-const money = (n: number, currency: string) =>
-  formatMoney({ amount: n, currency, raw: null });
+const money = (n: number, currency: string) => formatMoney({ amount: n, currency, raw: null });
 
-/** The report layout. Shared by the real report page and the public sample. */
+/**
+ * Section marks follow the policy's own order — declarations, insuring
+ * agreement, exclusions, conditions, endorsements — so the numbering means
+ * something rather than decorating.
+ */
+function Mark({ no, children }: { no: string; children: ReactNode }) {
+  return (
+    <p className="mark">
+      <span className="mark-no">{no}</span>
+      <span>{children}</span>
+    </p>
+  );
+}
+
 export function ReportView({
   result,
   toolbarSlot,
   footerSlot,
+  stamped = false,
 }: {
   result: ReportResult;
   toolbarSlot?: ReactNode;
   footerSlot?: ReactNode;
+  stamped?: boolean;
 }) {
   const { report } = result;
 
@@ -40,97 +54,105 @@ export function ReportView({
   const lead = buildHeadline(report, money);
 
   return (
-    <div className="container stack-lg">
-      <ReportHeader result={result} toolbarSlot={toolbarSlot} />
+    <div className="container">
+      <div className={`sheet${stamped ? " sheet-stamped" : ""}`}>
+        {stamped && <div className="specimen">Specimen</div>}
 
-      {lead && (
-        <section className="headline">
-          <p className="kicker">{lead.kicker}</p>
-          <p className={`figure${lead.value.length > 14 ? " figure-text" : ""}`}>{lead.value}</p>
-          <p className="detail">{lead.detail}</p>
-          <div style={{ marginTop: "1rem" }}>
-            <SeverityBadge severity={lead.severity} />
-          </div>
-        </section>
-      )}
+        <div className="stack-lg">
+          <ReportHeader result={result} toolbarSlot={toolbarSlot} />
 
-      <section>
-        <p className="eyebrow eyebrow-rule">In short</p>
-        <p className="lede measure">{report.plain_english_summary}</p>
-      </section>
+          {lead && (
+            <section className="exposure">
+              <p className="kicker">{lead.kicker}</p>
+              <p className={`figure${lead.value.length > 14 ? " figure-text" : ""}`}>
+                {lead.value}
+              </p>
+              <p className="detail">{lead.detail}</p>
+              <div style={{ marginTop: "1.1rem" }}>
+                <SeverityBadge severity={lead.severity} />
+              </div>
+            </section>
+          )}
 
-      {(shock || limits.length > 0) && (
-        <section>
-          <p className="eyebrow eyebrow-rule">The numbers that matter</p>
-          <div className="grid-2">
-            {shock && <DeductibleShock shock={shock} />}
-            {limits.length > 0 && <LimitsToScale limits={limits} />}
-          </div>
-        </section>
-      )}
+          <section>
+            <Mark no="§ 01">In short</Mark>
+            <p className="lede measure">{report.plain_english_summary}</p>
+          </section>
 
-      {cliffs.length > 0 && (
-        <section>
-          <SubLimitCliffs cliffs={cliffs} width={780} />
-        </section>
-      )}
+          {(shock || limits.length > 0) && (
+            <section>
+              <Mark no="§ 02">The numbers that matter</Mark>
+              <div className="grid-2">
+                {shock && <DeductibleShock shock={shock} />}
+                {limits.length > 0 && <LimitsToScale limits={limits} />}
+              </div>
+            </section>
+          )}
 
-      <section>
-        <p className="eyebrow eyebrow-rule">What could hurt you</p>
-        <p className="secondary measure" style={{ marginTop: "-0.75rem" }}>
-          Ranked by how much it could cost you, not by where it appears in the document.
-        </p>
-        <RiskFlags flags={report.risk_flags} />
-      </section>
+          {cliffs.length > 0 && (
+            <section>
+              <SubLimitCliffs cliffs={cliffs} width={820} />
+            </section>
+          )}
 
-      <section>
-        <p className="eyebrow eyebrow-rule">What you're covered for</p>
-        <div className="grid-2">
-          <LimitsTable declarations={report.declarations} />
-          <div className="stack-lg">
-            <DeductiblesTable declarations={report.declarations} />
-            <PolicyFacts declarations={report.declarations} />
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <p className="eyebrow eyebrow-rule">The document itself</p>
-        <div className="grid-2">
-          <PolicySpine sections={spine} />
-          <div>
-            <p className="secondary small measure">
-              Coverage is the interaction of all six sections, never one in isolation.
-              A generous limit means little if an exclusion removes the peril, or a
-              condition you'll miss voids the claim.
+          <section>
+            <Mark no="§ 03">What could hurt you</Mark>
+            <p className="secondary measure" style={{ marginTop: "-0.5rem" }}>
+              Ranked by how much it could cost you, not by where it appears in the document.
             </p>
-          </div>
+            <RiskFlags flags={report.risk_flags} />
+          </section>
+
+          <section>
+            <Mark no="§ 04">What you're covered for</Mark>
+            <LimitsTable declarations={report.declarations} />
+          </section>
+
+          <section>
+            <Mark no="§ 05">What you pay first</Mark>
+            <div className="grid-2">
+              <DeductiblesTable declarations={report.declarations} />
+              <PolicyFacts declarations={report.declarations} />
+            </div>
+          </section>
+
+          <section>
+            <Mark no="§ 06">How this policy is built</Mark>
+            <div className="grid-2">
+              <PolicySpine sections={spine} />
+              <p className="secondary small measure">
+                Coverage is the interaction of all six sections, never one in isolation.
+                A generous limit means little if an exclusion removes the peril, or a
+                condition you'll miss voids the claim.
+              </p>
+            </div>
+          </section>
+
+          <section>
+            <Mark no="§ 07">The full breakdown</Mark>
+            <PolicySections report={report} />
+          </section>
+
+          {report.questions_for_your_agent.length > 0 && (
+            <section>
+              <Mark no="§ 08">Questions worth asking your agent</Mark>
+              <ol className="measure" style={{ margin: 0, paddingLeft: "1.4rem", fontSize: "1.05rem" }}>
+                {report.questions_for_your_agent.map((question) => (
+                  <li key={question} style={{ marginBottom: "0.65rem" }}>
+                    {question}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          {footerSlot}
+
+          <section>
+            <p className="disclaimer">{result.disclaimer}</p>
+          </section>
         </div>
-      </section>
-
-      <section>
-        <p className="eyebrow eyebrow-rule">The full breakdown</p>
-        <PolicySections report={report} />
-      </section>
-
-      {report.questions_for_your_agent.length > 0 && (
-        <section>
-          <p className="eyebrow eyebrow-rule">Questions worth asking your agent</p>
-          <ol className="measure serif" style={{ margin: 0, paddingLeft: "1.3rem", fontSize: "1.075rem" }}>
-            {report.questions_for_your_agent.map((question) => (
-              <li key={question} style={{ marginBottom: "0.6rem" }}>
-                {question}
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
-
-      {footerSlot}
-
-      <section>
-        <p className="disclaimer">{result.disclaimer}</p>
-      </section>
+      </div>
     </div>
   );
 }

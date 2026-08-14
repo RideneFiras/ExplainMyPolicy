@@ -46,7 +46,7 @@ export function LimitsToScale({ limits, width = 520 }: { limits: ScaledLimit[]; 
                 width={w}
                 height={BAR}
                 rx={2}
-                fill="var(--mark-magnitude)"
+                fill="var(--magnitude)"
               />
               <text
                 className="chart-value"

@@ -7,9 +7,9 @@
  * the card silently falls back to a system serif.
  */
 
-import serif600 from "@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff?url";
-import sans400 from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff?url";
-import sans600 from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff?url";
+import display800 from "@fontsource/archivo/files/archivo-latin-800-normal.woff?url";
+import body400 from "@fontsource/public-sans/files/public-sans-latin-400-normal.woff?url";
+import mono500 from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff?url";
 
 import { headline as buildHeadline } from "../lib/insights";
 import { formatMoney } from "../lib/storage";
@@ -18,10 +18,10 @@ import type { PolicyReport, Severity } from "../lib/types";
 const W = 1200;
 const H = 630;
 
-const PAPER = "#fcfcfb";
-const INK = "#14140f";
-const INK_45 = "#78776e";
-const RULE = "#dedcd4";
+const PAPER = "#fbfcfd";
+const INK = "#0d1a21";
+const INK_45 = "#6f7f88";
+const RULE = "#d3d9df";
 
 const SEV: Record<Severity, string> = {
   red: "#d03b3b",
@@ -70,10 +70,10 @@ export async function buildShareCardSvg(report: PolicyReport): Promise<string> {
   const lead = buildHeadline(report, money);
   if (!lead) throw new Error("Nothing to put on a share card.");
 
-  const [serif, sansRegular, sansBold] = await Promise.all([
-    fontDataUri(serif600),
-    fontDataUri(sans400),
-    fontDataUri(sans600),
+  const [display, body, mono] = await Promise.all([
+    fontDataUri(display800),
+    fontDataUri(body400),
+    fontDataUri(mono500),
   ]);
 
   const isNumber = lead.value.length <= 14;
@@ -88,23 +88,25 @@ export async function buildShareCardSvg(report: PolicyReport): Promise<string> {
      detail doesn't leave a hole above the rule and a two-line headline doesn't
      collide with it. */
   const kickerY = 116;
-  const valueTop = kickerY + (isNumber ? 130 : 74);
-  const detailTop = valueTop + (isNumber ? 62 : valueLines.length * valueLead + 8);
+  /* Archivo at 168px has a tall cap height — the figure needs clearance
+     under the kicker or the dollar sign's ascender touches it. */
+  const valueTop = kickerY + (isNumber ? 172 : 84);
+  const detailTop = valueTop + (isNumber ? 66 : valueLines.length * valueLead + 8);
   const ruleY = detailTop + (detailLines.length - 1) * 36 + 54;
   const flagsTop = ruleY + 40;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <defs>
     <style>
-      @font-face { font-family: "S"; src: url("${serif}") format("woff"); font-weight: 600; }
-      @font-face { font-family: "P"; src: url("${sansRegular}") format("woff"); font-weight: 400; }
-      @font-face { font-family: "P"; src: url("${sansBold}") format("woff"); font-weight: 600; }
-      .kicker { font-family: "P"; font-size: 26px; fill: ${INK_45}; }
-      .value  { font-family: "S"; font-size: ${valueSize}px; font-weight: 600; fill: ${INK}; letter-spacing: -0.03em; }
-      .detail { font-family: "P"; font-size: 26px; fill: #4a4a42; }
-      .flag   { font-family: "P"; font-size: 21px; fill: ${INK}; }
-      .brand  { font-family: "P"; font-size: 20px; font-weight: 600; fill: ${INK}; }
-      .foot   { font-family: "P"; font-size: 17px; fill: ${INK_45}; }
+      @font-face { font-family: "D"; src: url("${display}") format("woff"); font-weight: 800; }
+      @font-face { font-family: "B"; src: url("${body}") format("woff"); font-weight: 400; }
+      @font-face { font-family: "M"; src: url("${mono}") format("woff"); font-weight: 500; }
+      .kicker { font-family: "M"; font-size: 24px; fill: ${INK_45}; letter-spacing: 0.02em; }
+      .value  { font-family: "D"; font-size: ${valueSize}px; font-weight: 800; fill: ${SEV[lead.severity]}; letter-spacing: -0.045em; }
+      .detail { font-family: "B"; font-size: 26px; fill: #41525b; }
+      .flag   { font-family: "B"; font-size: 21px; fill: ${INK}; }
+      .brand  { font-family: "D"; font-size: 21px; font-weight: 800; fill: ${INK}; letter-spacing: -0.03em; }
+      .foot   { font-family: "M"; font-size: 15px; fill: ${INK_45}; }
     </style>
   </defs>
 

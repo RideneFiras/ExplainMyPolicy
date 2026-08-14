@@ -79,10 +79,10 @@ export function SubLimitCliffs({ cliffs, width = 520 }: { cliffs: Cliff[]; width
                 strokeWidth={2}
                 strokeDasharray="2 3"
               />
-              <circle cx={headX} cy={0} r={5} fill="var(--mark-magnitude)" />
-              <circle cx={capX} cy={0} r={6} fill="var(--mark-exposure)" stroke="var(--paper)" strokeWidth={2} />
+              <circle cx={headX} cy={0} r={5} fill="var(--magnitude)" />
+              <circle cx={capX} cy={0} r={6} fill="var(--exposure)" stroke="var(--paper)" strokeWidth={2} />
 
-              <text className="chart-value" x={capX} y={-12} textAnchor="middle" fill="var(--mark-exposure)">
+              <text className="chart-value" x={capX} y={-12} textAnchor="middle" fill="var(--exposure)">
                 {money(cliff.capped)}
               </text>
               <text className="chart-muted" x={width - 8} y={4} textAnchor="end">

@@ -16,7 +16,7 @@ const STEPS = [
   },
   {
     title: "Read what you actually bought",
-    body: "Limits and deductibles as plain cards, exclusions ranked by how much they could cost you, and a summary in English.",
+    body: "Limits drawn to scale, the deductibles you didn't know applied, and every exclusion ranked by what it could cost you.",
   },
 ];
 
@@ -30,11 +30,13 @@ export function LandingPage() {
 
   return (
     <div className="stack-lg">
-      <section className="container hero stack">
-        <h1>Find out what your insurance policy actually says</h1>
-        <p className="lede">
-          Upload the PDF. Get back what's covered, what's excluded, and the clauses most
-          likely to cost you money — in plain English, in about a minute.
+      <section className="container stack" style={{ paddingBlock: "1rem 1.5rem" }}>
+        <p className="code">Form HO-3 · Form HO-5 · Auto · Renters · Health</p>
+        <h1 style={{ maxWidth: "16ch" }}>Your policy says more than you were told</h1>
+        <p className="lede measure">
+          Upload the PDF. Get back the deductible that isn't the one on your
+          declarations page, the limit that collapses for the thing you care about, and
+          every clause ranked by what it could cost you.
         </p>
         <div className="row" style={{ justifyContent: "center", marginTop: "0.5rem" }}>
           <Link to="/upload" className="btn btn-lg">
@@ -66,13 +68,14 @@ export function LandingPage() {
       </section>
 
       <section className="container">
-        <h2>What's in a report</h2>
+        <p className="mark"><span className="mark-no">§ 01</span><span>What's in a report</span></p>
         <div className="grid-2">
           <Card className="stack">
-            <h3>Covered vs excluded, at a glance</h3>
+            <h3>The deductible you didn't know about</h3>
             <p className="small secondary" style={{ margin: 0 }}>
-              A breakdown of every coverage the policy lists against the exclusions that
-              limit them, so you can see the shape of the thing before reading a word.
+              Most home policies carry a second deductible for wind and hail, written as
+              a percentage. We work out the cash figure — it's often seven times the one
+              on the front page.
             </p>
           </Card>
           <Card className="stack">
@@ -83,10 +86,10 @@ export function LandingPage() {
             </p>
           </Card>
           <Card className="stack">
-            <h3>Limits and deductibles as numbers</h3>
+            <h3>Where your limit collapses</h3>
             <p className="small secondary" style={{ margin: 0 }}>
-              What you're covered for and what you pay first, pulled off the declarations
-              page into cards instead of a wall of tables.
+              A $192,500 contents limit can cap jewellery at $1,500 and cash at $200. We
+              pull every sub-limit out of the schedule and show the drop.
             </p>
           </Card>
           <Card className="stack">
@@ -100,7 +103,7 @@ export function LandingPage() {
       </section>
 
       <section className="container" id="pricing">
-        <h2>Pricing</h2>
+        <p className="mark"><span className="mark-no">§ 02</span><span>Pricing</span></p>
         <p className="secondary measure">
           One credit, one report. Credits don't expire, and there's nothing recurring —
           buy a pack if you have more than one policy to check.
