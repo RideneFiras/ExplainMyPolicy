@@ -36,7 +36,7 @@ and **coverage limits at true proportion**:
 **Sub-limit cliffs** — where a $192,500 contents limit collapses to $1,500 for
 jewellery and $200 for cash:
 
-![Sub-limit cliffs](docs/screenshots/05-cliffs.jpg)
+![Sub-limit cliffs](docs/screenshots/05-coverage-letters.jpg)
 
 **Risk flags**, ranked by what they could cost you rather than by where they
 appear in the document:
